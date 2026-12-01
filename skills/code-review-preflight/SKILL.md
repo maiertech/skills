@@ -1,8 +1,8 @@
 ---
 name: code-review-preflight
 description:
-  Map a pull request before reviewing it — what it changes, where to start,
-  and what could matter most. Run this before a code-review skill.
+  Map a pull request before reviewing it — what it changes, where to start, and
+  what could matter most. Run this before a code-review skill.
 disable-model-invocation: true
 ---
 
@@ -30,12 +30,12 @@ branch.
 
 If the pull request links an issue, fetch the issue description too. Use
 comments only when they clarify the intended change or resolve a conflict
-between descriptions. If the issue or its comments are unavailable, proceed
-on the pull request context and record the gap in the result.
+between descriptions. If the issue or its comments are unavailable, proceed on
+the pull request context and record the gap in the result.
 
 This step is done when the pull request's description, target branch, and any
-linked issue context are **verified** — non-empty, readable, and recorded —
-or the gap is flagged and the user has supplied the missing pieces.
+linked issue context are **verified** — non-empty, readable, and recorded — or
+the gap is flagged and the user has supplied the missing pieces.
 
 ### 2. Establish the diff base
 
@@ -51,9 +51,9 @@ Run `git diff --name-status <base>...HEAD` for the changed-file list and
 `git diff --numstat <base>...HEAD` for change size. Read the full diff to ground
 the review areas. If there are no changes, tell the user and stop.
 
-Report the changed-line count as insertions plus deletions, counting only
-files this skill reviews. Exclude files the reviewer can't meaningfully diff
-line by line:
+Report the changed-line count as insertions plus deletions, counting only files
+this skill reviews. Exclude files the reviewer can't meaningfully diff line by
+line:
 
 - **Lockfiles** — package, workspace, and similar dependency lockfiles.
 - **Skill files** — anything under a `skills/` directory.
@@ -61,10 +61,10 @@ line by line:
 - **Agent-facing documentation** — `README.md` files and content under `docs/`
   that exists for the agent or for users, not for the runtime.
 
-Keep excluded files in the review map; only the line count is reduced. If a
-file is binary, record its line count as unavailable rather than estimating
-it. If multiple files are binary, note the gap in the summary so the count
-isn't presented as exact.
+Keep excluded files in the review map; only the line count is reduced. If a file
+is binary, record its line count as unavailable rather than estimating it. If
+multiple files are binary, note the gap in the summary so the count isn't
+presented as exact.
 
 This step is done when the changed-file list, full diff, and changed-line count
 are in hand, with every excluded or uncountable change flagged.
@@ -74,9 +74,9 @@ are in hand, with every excluded or uncountable change flagged.
 Skim every changed file, including files excluded from the line count. Group
 files into review areas that describe what the code does — a feature, a
 dependency update, a documentation change. Each file belongs to exactly one
-area, the one that best explains its change. Do not place a file in two
-areas or mention it under another; if it spans areas, pick the one that best
-explains the change.
+area, the one that best explains its change. Do not place a file in two areas or
+mention it under another; if it spans areas, pick the one that best explains the
+change.
 
 For each area, capture:
 
