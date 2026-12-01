@@ -36,3 +36,8 @@ the ticket cannot be fetched — no paste fallback.
 ```sh
 npx skills add maiertech/skills --skill triage-ticket
 ```
+
+## Locally installed skills
+
+Some of my skills are derived from skills installed into `.agents/skills/`. The
+skills are installed locally for reference.
