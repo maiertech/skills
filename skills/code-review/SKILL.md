@@ -1,18 +1,13 @@
 ---
 name: code-review
 description:
-  'Review the changes since a fixed point (commit, branch, tag, pull request, or
-  uncommitted work) along three axes: Bugs (is the changed code correct, secure,
-  and robust at its edges?), Standards (does it follow this repo''s documented
-  coding standards?), and Spec (does it match what the originating issue or spec
-  asked for?). Runs all three in parallel sub-agents and reports them side by
-  side. Use when the user wants to review a branch, a PR, work-in-progress
-  changes, asks to "review since X", or asks to hunt for bugs or security issues
-  in a diff.'
+  Review changes since a fixed point (commit, branch, tag, pull request, or
+  uncommitted work) on three axes: Bugs, Standards, and Spec. Use when the user
+  asks to review a branch, a PR, or work in progress, or to hunt for bugs or
+  security issues in a diff.
 ---
 
-Three-axis review of the diff between `HEAD` and a fixed point the user
-supplies:
+Three-axis review of the changes since a fixed point the user supplies:
 
 - **Bugs**: is the changed code correct, secure, and robust at its edges?
   Adapted from the built-in `/review` command in OpenCode. Always runs.
@@ -24,9 +19,6 @@ All three axes run as **parallel sub-agents** so they don't pollute each other's
 context, then this skill aggregates their findings. Start every sub-agent with a
 fresh context window.
 
-The issue tracker should have been provided to you. If not, tell the user to run
-`/setup-matt-pocock-skills`.
-
 ## Process
 
 ### 1. Pin the fixed point
@@ -35,26 +27,33 @@ Whatever the user supplied is the fixed point: a commit SHA, branch name, tag,
 `main`, `HEAD~5`, a pull request number or URL, or `uncommitted` for work that
 isn't committed yet. If they didn't specify one, ask for it.
 
-Capture the diff command once:
+Capture the diff command once, for the target type:
 
-- Commits: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is
-  against the merge-base). Also note `git log <fixed-point>..HEAD --oneline`.
-- Pull request: `gh pr diff <pr>`, with `gh pr view <pr>` for the description
-  and linked issues.
-- Uncommitted: `git diff HEAD`, plus the full contents of each file from
+- **Commits, branches, tags, `HEAD~N`:** `git diff <fixed-point>...HEAD`
+  (three-dot, so the comparison is against the merge-base). Confirm the ref with
+  `git rev-parse <fixed-point>`. Also note the commits with
+  `git log <fixed-point>..HEAD --oneline`.
+- **Pull request:** `gh pr diff <pr>` for the diff, and
+  `gh pr view <pr> --json baseRefName,headRefOid,commits` for the target branch,
+  the head commit SHA, and the commit list.
+- **Uncommitted:** `git diff HEAD`, plus the full contents of each file from
   `git ls-files --others --exclude-standard`.
 
-Before going further, confirm the fixed point resolves
-(`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty
-diff should fail here, not inside three parallel sub-agents.
+Read each changed file at the revision under review, so every sub-agent sees the
+same code: `git show HEAD:<path>` for commits, `git show <head-sha>:<path>` for
+a pull request, and the working tree for uncommitted work. Reading a pull
+request from the working tree can return the wrong branch's code.
+
+Before going further, confirm the diff is non-empty. A bad ref, failed `gh`
+call, or empty diff should fail here, not inside three parallel sub-agents.
 
 ### 2. Identify the spec source
 
 Look for the originating spec, in this order:
 
 1. Issue references in the commit messages or pull request description (`#123`,
-   `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker
-   doc.
+   `Closes #45`, etc.). Fetch each with `gh issue view <number>` on GitHub, or
+   `glab issue view <number>` on GitLab.
 2. A path the user passed as an argument.
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name
    or feature.
@@ -144,8 +143,9 @@ reports they return.
   or low) that states which of those factors it depends on. Report a bug only
   when you are confident it is one. If you can't verify a suspicion, say 'not
   sure about X' rather than reporting it as a bug. Use the surrounding code and
-  called APIs to confirm each finding. Leave style, naming, and structure to the
-  Standards axis. Under 500 words."
+  called APIs to confirm each finding. Write each finding plainly, with no
+  praise. Rate severity by realistic impact, not the worst case. Leave style,
+  naming, and structure to the Standards axis. Under 500 words."
 
 **Standards sub-agent prompt** should include:
 
@@ -194,10 +194,3 @@ A change can pass one axis and fail another:
   conventions → **Standards fail, Spec pass.**
 
 Reporting them separately stops one axis from masking the others.
-
-## Attribution
-
-Standards and Spec are adapted from Matt Pocock's
-[code-review skill](https://github.com/mattpocock/skills) (MIT). The Bugs axis
-is adapted from the built-in `/review` command in
-[OpenCode](https://github.com/anomalyco/opencode) (MIT).
