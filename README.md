@@ -29,22 +29,10 @@ Replaces Matt Pocock's `code-review` skill.
 npx skills add maiertech/skills --skill code-review
 ```
 
-### triage-ticket
-
-Reviews a ticket (GitHub or Jira) against the readiness checklist and surfaces
-open questions the author needs to answer before it can be implemented. Stops if
-the ticket cannot be fetched — no paste fallback.
-
-```sh
-npx skills add maiertech/skills --skill triage-ticket
-```
-
-## Locally installed skills
+## Attribution
 
 Some of my skills are derived from skills installed into `.agents/skills/`. The
 skills are installed locally for reference.
-
-## Attribution
 
 `code-review` adapts two MIT-licensed sources. Its Standards and Spec axes come
 from Matt Pocock's [code-review skill](https://github.com/mattpocock/skills).
