@@ -2,7 +2,7 @@
 name: code-review
 description:
   Review changes since a fixed point (commit, branch, tag, pull request, or
-  uncommitted work) on three axes: Bugs, Standards, and Spec. Use when the user
+  uncommitted work) on three axes (Bugs, Standards, and Spec). Use when the user
   asks to review a branch, a PR, or work in progress, or to hunt for bugs or
   security issues in a diff.
 ---
