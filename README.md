@@ -18,13 +18,15 @@ Cursor, Codex, Windsurf, and others — see the
 
 ## Skills
 
-### code-review-preflight
+### code-review
 
-Maps a pull request before reviewing it — what it changes, where to start, and
-what could matter most. Run this before a code-review skill.
+Reviews a diff against a fixed point on three axes, each run by a parallel
+sub-agent: Bugs (correctness, security, edge cases), Standards (the repo's
+documented standards plus a smell baseline), and Spec (the originating issue).
+Replaces Matt Pocock's `code-review` skill.
 
 ```sh
-npx skills add maiertech/skills --skill code-review-preflight
+npx skills add maiertech/skills --skill code-review
 ```
 
 ### triage-ticket
@@ -41,3 +43,10 @@ npx skills add maiertech/skills --skill triage-ticket
 
 Some of my skills are derived from skills installed into `.agents/skills/`. The
 skills are installed locally for reference.
+
+## Attribution
+
+`code-review` adapts two MIT-licensed sources. Its Standards and Spec axes come
+from Matt Pocock's [code-review skill](https://github.com/mattpocock/skills).
+Its Bugs axis comes from the built-in `/review` command in
+[OpenCode](https://github.com/anomalyco/opencode).
