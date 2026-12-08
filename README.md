@@ -20,13 +20,8 @@ Cursor, Codex, Windsurf, and others — see the
 
 ### code-review
 
-Reviews a diff against a fixed point on three axes, each run by a parallel
-sub-agent: Bugs (correctness, security, edge cases), Standards (the repo's
-documented standards plus a smell baseline), and Spec (the originating issue).
-Replaces Matt Pocock's `code-review` skill. Normally used in combination with
-the `implement` skill, which calls `code-review` after it commits, and the
-`implement-spec` skill, which calls `code-review` on the integration branch once
-all tickets are complete.
+Reviews the changes since a fixed point across several axes, each by a parallel
+sub-agent. Replaces Matt Pocock's `code-review` skill.
 
 ```sh
 npx skills add maiertech/skills --skill code-review
@@ -52,7 +47,8 @@ skills are installed locally for reference.
 `code-review` adapts two MIT-licensed sources. Its Standards and Spec axes come
 from Matt Pocock's [code-review skill](https://github.com/mattpocock/skills).
 Its Bugs axis comes from the built-in `/review` command in
-[OpenCode](https://github.com/anomalyco/opencode).
+[OpenCode](https://github.com/anomalyco/opencode). Its Security axis is
+authored, with checks drawn from the same `/review` brief.
 
 `grilling` is derived from Matt Pocock's
 [grilling skill](https://github.com/mattpocock/skills), changed to ask one
