@@ -39,6 +39,18 @@ under the same name so those skills pick up this version.
 npx skills add maiertech/skills --skill grilling
 ```
 
+### resolve-review-comments
+
+Walks you through the review comments on a pull request you authored, or that
+was opened on your behalf: it assesses each remark against the code, takes your
+decision on it, then fixes, commits, pushes, replies and resolves. It names
+forge operations rather than tools, so it works on any forge and in any harness.
+You start it by name.
+
+```sh
+npx skills add maiertech/skills --skill resolve-review-comments
+```
+
 ## Attribution
 
 Some of my skills are derived from skills installed into `.agents/skills/`. The
