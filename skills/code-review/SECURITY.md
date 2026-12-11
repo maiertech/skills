@@ -7,7 +7,9 @@
 
 ## Authentication and authorization
 
-- Every new or changed entry point checks who may call it, before it acts.
+- Every new or changed entry point checks who may call it before acting.
+- Object-level and tenant authorization (IDOR): verify the caller owns or is
+  permitted to access the specific resource, not just the endpoint.
 
 ## Data exposure
 
@@ -19,6 +21,13 @@
 
 - Unsafe deserialization.
 - Dynamic evaluation of untrusted input.
+- Mass assignment or prototype pollution (spreading untrusted fields directly
+  into objects or database writes).
+
+## Resource exhaustion
+
+- Input-driven DoS: catastrophic backtracking regexes (ReDoS), unbounded request
+  body/file sizes, or attacker-controlled loop/allocation counts.
 
 ## Requests and redirects
 
