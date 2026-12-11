@@ -59,7 +59,8 @@ skills are installed locally for reference.
 from Matt Pocock's [code-review skill](https://github.com/mattpocock/skills).
 Its Bugs axis comes from the built-in `/review` command in
 [OpenCode](https://github.com/anomalyco/opencode). Its Security axis is
-authored, with checks drawn from the same `/review` brief.
+authored, with checks drawn from the same `/review` brief. Its Tests axis is
+authored, with test-quality principles aligned with Matt Pocock's `tdd` skill.
 
 `grilling` is derived from Matt Pocock's
 [grilling skill](https://github.com/mattpocock/skills), changed to ask one
