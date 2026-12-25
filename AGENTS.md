@@ -18,3 +18,13 @@ Terms are defined in `GLOSSARY.md`.
   quote.
 - `skills/grilling/` is derived from the base skill
   `.agents/skills/grilling/`. Keep one question at a time, not rounds.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked in GitHub Issues for `maiertech/skills`, using the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
