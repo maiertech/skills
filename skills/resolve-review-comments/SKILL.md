@@ -103,11 +103,11 @@ verdict back out to every underlying thread/comment. Present:
 
 - **Commit and checks** (if fixes were made): commit SHA, diff summary
   (`<pre-fix-HEAD>..HEAD`), verification results, and post-fix review outcome.
-- **Verbatim drafted replies** (drafted with `leaving-comments`, including its
-  attribution block): **Fix** replies cite the commit SHA and change; **Reject**
-  replies give concise codebase-backed justification; split multi-point
-  top-level comments get one combined reply covering every **Fix** and
-  **Reject** point.
+- **Verbatim drafted replies** (on GitHub and Bitbucket drafted with
+  `leaving-comments`, including its attribution block): **Fix** replies cite the
+  commit SHA and change; **Reject** replies give concise codebase-backed
+  justification; split multi-point top-level comments get one combined reply
+  covering every **Fix** and **Reject** point.
 - **Resolution plan** per underlying thread (user can override any thread):
   - **Fix**: reply + resolve (where the forge supports it).
   - **Reject**: reply + resolve AI/bot threads; leave human threads open.

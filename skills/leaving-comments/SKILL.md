@@ -1,8 +1,9 @@
 ---
 name: leaving-comments
 description:
-  Use whenever leaving comments on GitHub pull requests or issues, Bitbucket
-  pull requests, or Jira issues.
+  Format agent-authored comments with cross-platform plain-blockquote
+  attribution and concise reply rules. Use when leaving comments on GitHub pull
+  requests or issues, Bitbucket pull requests, or Jira issues.
 ---
 
 # Leaving Comments
@@ -50,7 +51,10 @@ Write the comment itself in a direct style:
 
 Preview the final Markdown before posting so quoting and blank lines render as
 shown. Post via the platform's integration (forge tools, MCP servers, or CLIs
-for GitHub and Bitbucket; Atlassian MCP for Jira). After posting, verify that
-the integration confirms the comment was posted and capture its URL when one is
-returned. Resolve a review thread only after its response was posted
-successfully.
+for GitHub and Bitbucket; Atlassian MCP for Jira — pass Markdown using its
+Markdown body/format option when the tool offers one). After posting, verify
+that the integration confirms the comment was posted and capture its URL when
+one is returned; on Jira, confirm the blockquote rendered rather than literal
+`>` characters, and report raw-Markdown rendering to the user before posting any
+replacement so you never post duplicates. Resolve a review thread only after its
+response was posted successfully.

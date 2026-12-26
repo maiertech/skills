@@ -61,10 +61,10 @@ npx skills add maiertech/skills --skill grilling
 Formats agent-authored comments with a plain blockquote attribution that renders
 on GitHub, Bitbucket, and Jira without GitHub-only `[!NOTE]` callouts. Covers
 GitHub PR and issue comments, Bitbucket PR comments, and Jira issue comments,
-with model-name honesty, secrets checks, and concise reply style. Derived from
-`leaving-pr-comments` in `tstack`, renamed and widened beyond PRs.
+with model-name honesty, secrets checks, and concise reply style.
 
-Reference skill for `catch-up` and `resolve-review-comments`:
+Reference skill for `catch-up` and `resolve-review-comments`. Install on its
+own:
 
 ```sh
 npx skills add maiertech/skills --skill leaving-comments
@@ -77,7 +77,8 @@ against the codebase, walks through Fix/Reject/Skip decisions one item at a
 time, batch-applies and reviews fixes, and confirms once before pushing,
 replying, and resolving threads.
 
-Uses `leaving-comments` as a reference skill for its replies, so install both:
+Uses `leaving-comments` as a reference skill for replies on GitHub and
+Bitbucket, so install both:
 
 ```sh
 npx skills add maiertech/skills --skill resolve-review-comments leaving-comments
