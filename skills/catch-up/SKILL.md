@@ -10,156 +10,130 @@ description:
 Get the user back into flow on an old thread with minimal cognitive load, or
 clear it out if the work is no longer needed.
 
-Use `leaving-comments` for every PR, issue, or Jira comment you post. Never
-merge or close a teammate's PR. Never transition Jira ticket status — suggest
-Jira status changes for the user to apply instead.
+## Invariants
+
+- **Approval gate:** Step 1 is strictly read-only. Every local or remote
+  mutation waits for an approved plan in step 2; execute **only** approved items
+  (respecting trims/overrides) and leave unapproved, unverified, or unreachable
+  items untouched.
+- **Stop on surprises:** On any failure or surprise (rebase conflict, failing
+  check, unexpected `git range-diff`, rejected lease push, or a needed step
+  outside the plan), stop before pushing or doing further mutations, report
+  state and blockers (receipt on DROP, ELI5 on CONTINUE), and re-ask.
+- **Comments:** Format every PR, issue, or Jira comment with `leaving-comments`.
+- **Hard limits:** Never merge or close a teammate's PR. Never transition Jira
+  ticket status — suggest transitions for the user to apply instead. Use T3 Code
+  tools only when available, and never call `settle` on CONTINUE.
 
 ## 1. Check if the work is still needed (read-only)
 
-Only read-only work runs before approval: fetching `origin`, reading PR,
-CI/build, review, issue, or Jira state, and inspecting git history, worktrees,
-and diffs. Every mutation — local or remote — waits for an approved plan in
-step 2.
+Only read-only work runs here: fetching `origin`, reading PR, CI/build, review,
+issue, or Jira state, and inspecting git history, worktrees, and diffs.
 
-Fetch latest `origin` and verify against live forge state via the environment's
-PR integration (forge tools, MCP servers, or CLIs) on GitHub or Bitbucket and
-the repo's current default branch (detect it rather than assuming `main`). If
-live PR state can't be verified on the repo's forge, stop and ask rather than
-guessing.
+Fetch latest `origin`, detect the repo's default branch (do not assume `main`),
+and verify live forge state via the environment's PR integration (forge tools,
+MCP servers, or CLIs) on GitHub or Bitbucket. If live PR state cannot be
+verified, stop and ask rather than guessing.
 
 - Was our PR already merged or closed?
 - Does the problem still exist on the default branch (not fixed, removed, or
-  obsoleted by newer architecture)?
-- Is a core teammate already further along (merged fix or further-along open
-  PR)?
-- Is it still significant enough to deserve the user's attention?
+  obsoleted by newer commits)?
+- Is it still worth the user's attention?
 
-For each open PR on this thread, record its live remote head SHA from the PR
-integration (`<remote-head-SHA>`) and compare it with local `HEAD` (note if the
-local branch is behind or diverged from the remote head).
+For each open PR on this thread, record its live remote head SHA
+(`<remote-head-SHA>`) and compare it with local `HEAD` (note if local `HEAD` is
+behind, ahead, or diverged).
 
-Check related issues by forge, also read-only:
+Check related issues by forge:
 
-- **GitHub repos:** read issues we opened that relate to the thread via the
-  available issue integration (CLI or MCP).
-- **Bitbucket repos:** tickets live in Jira, not Bitbucket Issues. Find linked
-  Jira tickets from the branch name, PR title or description, or thread context,
-  and read ticket status via Atlassian MCP.
+- **GitHub:** read issues we opened for this thread via CLI or MCP.
+- **Bitbucket:** tickets live in Jira, never Bitbucket Issues. Find linked Jira
+  tickets from the branch name, PR title/description, or thread context and read
+  status via Atlassian MCP.
+- If an issue tracker or Atlassian MCP is unreachable, note tickets as
+  unverified and continue with the PR evidence.
 
-If an issue tracker or Atlassian MCP is unreachable, leave its tickets
-untouched, note their status as unverified, and continue with the PR evidence.
-
-Choose **DROP** only when the evidence is clear. Choose **CONTINUE** when the
-work is still needed or when dropping is a borderline call. For CONTINUE,
-inspect base-branch changes since divergence for conceptual conflicts (changed
-APIs, invariants, or deleted/moved paths) — a clean rebase does not prove the
-implementation still fits. If the goal still holds but the implementation
-already no longer fits, propose zero mutations and give the ELI5 directly with
-the smallest credible rewrite.
+Choose **DROP** only when the evidence is clear; choose **CONTINUE** when still
+needed or borderline. On CONTINUE, inspect commits landed on the default branch
+since divergence for conceptual conflicts (changed APIs, contracts, invariants,
+or deleted/moved paths) — a clean rebase does not prove the implementation still
+fits. If the goal holds but the implementation no longer fits, propose zero
+mutations and skip straight to the ELI5 with the smallest credible rewrite.
 
 ## 2. Confirm the mutation plan
 
-If you propose zero mutations, skip this gate and report directly with a receipt
-or ELI5. Otherwise present one concrete mutation plan for **DROP** or
-**CONTINUE** and wait for explicit approval before any mutation.
+If zero mutations are proposed, skip this gate and report directly (receipt or
+ELI5). Otherwise present one concrete, trimmable plan and wait for explicit
+approval:
 
-Itemize every proposed mutation so the user can approve the plan as a whole or
-trim individual items:
-
-- **Closes:** each PR or GitHub issue to close, paired with its verbatim
-  one-line close-reason comment (formatted with `leaving-comments`). Note when a
-  close is in favor of a teammate's open PR.
-- **Standalone comments:** each remaining PR, issue, or Jira comment (teammate
-  handoff comment or needed Jira comment) with its target and verbatim final
-  Markdown **including its `leaving-comments` attribution block**. For a
-  teammate handoff comment, name the close of our PR it depends on.
-- **Local mutations:** commit/branch to rebase and base to rebase onto;
-  disposable worktree creation and removal (on a detached HEAD or temp branch,
-  proposed when the active worktree has uncommitted user edits); focused checks
-  to run; and on DROP, cleanup targets by recorded handle (task ID, PID, temp DB
-  or branch name).
-- **Push (CONTINUE only):** exact push command with an explicit lease SHA from
-  step 1:
+- **Closes (DROP):** each PR or GitHub issue to close, paired with its verbatim
+  one-line close-reason comment (including `leaving-comments` attribution).
+- **Standalone comments:** any Jira or other standalone comment with its target
+  and verbatim Markdown (including attribution).
+- **Local mutations:** commit/branch to rebase and target base (flagging any
+  unpushed or diverged local `HEAD` commits so the user can choose which head to
+  rebase); disposable worktree creation and removal (detached HEAD or temp
+  branch, when the active worktree has uncommitted user edits); focused checks;
+  and on DROP, cleanup targets by recorded handle.
+- **Push (CONTINUE only):** exact command using step 1's recorded SHA:
   `git push --force-with-lease=<branch>:<remote-head-SHA> origin <branch>`.
-- **T3 Code** (only if these tools are available): on DROP, list
-  `unwatch_pull_request` (if watching) and `t3_thread_organize` with `settle` as
-  separate trimmable items.
+- **T3 Code (DROP only, if available):** `unwatch_pull_request` (if watching)
+  and `t3_thread_organize` with `settle` as separate trimmable items.
+- **User actions / skipped (never executed by agent):** suggested Jira status
+  transitions and any unverified or unreachable tickets.
 
-List separately as **user actions / skipped items** (never executed by the
-agent): suggested Jira status transitions for the user to apply in Jira, and any
-unverified or unreachable issues or Jira tickets left untouched.
+## 3A. DROP — close, clean up, settle
 
-Apply any trims or overrides the user gives — a user may approve closing a PR
-while declining a proposed Jira comment or `settle` — and execute only approved
-items. If execution hits failures or surprises (rebase conflicts, failing
-checks, unexpected `git range-diff`, rejected lease push, or a needed step
-outside the approved plan), stop before pushing or doing further mutations,
-report the current state and blockers (ELI5 on CONTINUE, receipt on DROP), and
-re-ask before proceeding.
-
-## 3A. DROP — close, notify, clean up, settle
-
-Run only the approved items from step 2:
-
-1. **Close and notify:** For each approved PR or GitHub issue, close via the
-   environment's integration and post its approved one-line close reason
-   **exactly once** as a comment with its `leaving-comments` attribution (either
-   via a close-with-comment option that posts your exact Markdown verbatim on
-   success, or by closing first and then posting the comment). If a close fails,
-   skip its close-reason comment and record the failure. Leave the shared GitHub
-   issue or Jira ticket open when closing in favor of a teammate's _open_ PR.
-   Post approved standalone comments: on a teammate's PR, post the handoff
-   comment (saying ours, linked, was closed in favor of theirs and asking them
-   to let the user know directly if theirs won't merge) **only if the close of
-   our competing PR was approved and succeeded**; post approved Jira comments
-   via Atlassian MCP. Leave unapproved, unverified, or unreachable items
-   untouched.
-2. **Clean up:** Stop task-started processes and resources (dev servers,
-   watchers, tunnels, preview processes, temp databases/branches) strictly by
-   approved recorded handle (task ID, PID after checking its command line,
-   DB/branch name) — never by port, process name, or pattern. Leave shared data,
-   unhandled items, and user-owned dirty worktree files untouched and note them.
-   Call `unwatch_pull_request` only when approved and available.
-3. **Settle and receipt:** Call `t3_thread_organize` with `settle` (as your last
-   tool call before the receipt) only when `settle` was approved and not
-   trimmed, `t3_thread_organize` is available, and no approved close, comment,
-   cleanup, or unwatch step failed. Suggested Jira transitions left to the user
-   do not block settling. Post a brief receipt summarizing what closed or was
-   cleaned up, comments posted or skipped (and why), failures or other skipped
-   items, and suggested Jira status transitions for the user.
+1. **Close:**
+   - Close each PR or GitHub issue via the platform integration and post its
+     one-line close reason **exactly once** with attribution (via a
+     close-with-comment option that posts your exact Markdown verbatim on
+     success, or close then comment). If a close fails, skip its close-reason
+     comment and record the failure.
+   - Post any standalone Jira comments via Atlassian MCP.
+2. **Clean up:**
+   - Stop task-started resources (dev servers, watchers, tunnels, preview
+     processes, temp databases/branches) strictly by recorded handle (task ID,
+     PID after checking its command line, DB/branch name) — never by port,
+     process name, or pattern.
+   - Leave shared data, unhandled items, and user-owned dirty worktree files
+     untouched and note them.
+   - Call `unwatch_pull_request` if available.
+3. **Settle and receipt:**
+   - Call `t3_thread_organize` with `settle` (as your last tool call before the
+     receipt) only if `settle` was approved, available, and **no** approved
+     close, comment, cleanup, or unwatch failed. Suggested Jira transitions do
+     not block settling.
+   - Post a brief receipt: what closed or was cleaned up, comments posted or
+     skipped (and why), failures or skipped items, and suggested Jira
+     transitions.
 
 ## 3B. CONTINUE — modernize and ELI5
 
-1. **Modernize (approved items only):**
-   - With an open PR, rebase `<remote-head-SHA>` (the PR's live remote head
-     recorded in step 1, so commits pushed from elsewhere are never omitted)
-     onto the freshly fetched base. Use the approved disposable worktree when
-     the active worktree has uncommitted user edits. Verify intent with
-     `git range-diff` and run the approved focused checks for the touched area.
-   - Push with
-     `git push --force-with-lease=<branch>:<remote-head-SHA> origin <branch>`
-     using the exact SHA recorded in step 1 (never bare `--force-with-lease` or
-     a SHA re-resolved after another fetch) only if that push was approved,
-     rebase, `git range-diff`, and checks all pass, and the implementation still
-     fits. If the implementation no longer fits, stop before pushing and note
-     the smallest credible rewrite in the ELI5; other failures follow step 2's
-     stop-and-re-ask rule. Once finished with an approved disposable worktree
-     (or when reporting a conflicted one to the user), remove it only if its
-     removal was approved.
-   - With no PR yet, rebase a clean local branch onto latest base only if that
-     rebase was approved and leave dirty edits untouched; do not push.
-   - Post any approved standalone comments (Jira comments via Atlassian MCP),
-     reporting in the ELI5 any approved item skipped after a failure.
-2. **ELI5:** Leave the thread unsettled (never call `settle` on CONTINUE) and
-   summarize in plain English so the user can scan it in 15 seconds (no commit
-   logs or diff play-by-play):
+1. **Modernize:**
+   - **Open PR:** rebase `<remote-head-SHA>` (or the head approved in step 2 if
+     local `HEAD` had unpushed/diverged commits) onto the freshly fetched base,
+     using the disposable worktree if the active worktree has uncommitted user
+     edits. Verify intent with `git range-diff` and run the focused checks.
+   - **Push:** push with the exact step 1 lease command (never bare
+     `--force-with-lease` or a SHA re-resolved after another fetch) only after
+     rebase, `git range-diff`, and checks pass and the implementation still
+     fits. If rebase or `range-diff` reveals the implementation no longer fits,
+     stop before pushing and note the smallest credible rewrite in the ELI5.
+   - **Worktree cleanup:** remove a disposable worktree when done (or when
+     reporting a conflicted one) only if its removal was approved.
+   - **No PR yet:** rebase a clean local branch onto latest base; leave dirty
+     edits untouched; do not push.
+   - **Standalone comments:** post Jira comments via Atlassian MCP.
+2. **ELI5:** Leave the thread unsettled and summarize in plain English,
+   scannable in 15 seconds (no commit logs or diff play-by-play):
    - **What this is:** one sentence on the problem and why it still matters.
    - **Where it's at:** PR and issue/Jira links, what's built, rebase/rework and
      push status (including if push failed or was not approved, and whether
      local `HEAD` in the active worktree still points to pre-rebase commits),
-     and live CI/build and review/approval state from the forge.
+     and live CI/build and review/approval state.
    - **What's left:** 1–3 bullets on actual blockers or remaining work,
-     including suggested Jira status changes for the user to apply and any
-     approved steps skipped after a failure.
+     including suggested Jira status changes and any approved steps skipped
+     after a failure.
    - **Next step:** one concrete action or single decision, recommendation
      first.
