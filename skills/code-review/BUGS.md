@@ -24,7 +24,8 @@
 - Missing `await`.
 - Unhandled promise rejections.
 - Fire-and-forget work whose errors nothing observes.
-- Race conditions and ordering assumptions between concurrent steps.
+- Race conditions, stale async responses overwriting newer state, and
+  re-entrancy or double-execution bugs.
 
 ## State, mutation, and lifecycle
 
@@ -66,7 +67,8 @@
 
 ## Types, time, and money
 
-- Loose equality (`==`) where strict equality is needed.
+- Unsafe type assertions or casts (`as`, `!`, `any`) or loose equality (`==`)
+  hiding runtime shape or nullability mismatches.
 - Timezone, DST, and date arithmetic mistakes.
 - Floating-point arithmetic for currency.
 

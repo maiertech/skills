@@ -10,6 +10,9 @@
 - Every new or changed entry point checks who may call it before acting.
 - Object-level and tenant authorization (IDOR): verify the caller owns or is
   permitted to access the specific resource, not just the endpoint.
+- Client-trusted identity or privilege: reading `userId`, role, tenant, or
+  pricing from the request body or headers instead of the verified session or
+  server state.
 
 ## Data exposure
 
@@ -32,6 +35,15 @@
 ## Requests and redirects
 
 - Server-side request forgery and open redirects from user-supplied URLs.
+
+## Sessions, cookies, and crypto
+
+- Auth cookies missing `HttpOnly`, `Secure`, or `SameSite`, or
+  cookie-authenticated state-changing endpoints missing CSRF protection.
+- Skipped webhook or JWT signature verification, or non-constant-time comparison
+  (`===`) on secrets or HMACs.
+- Non-cryptographic randomness (`Math.random()`) used for tokens, secrets, or
+  unguessable IDs.
 
 ## Insecure defaults
 

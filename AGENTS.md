@@ -19,12 +19,14 @@ preserve when syncing upstream changes:
 
 ### `skills/code-review/` (base: `.agents/skills/code-review/`)
 
-- **Axes:** Five axes instead of two — adds Bugs, Security, and Tests with
-  checklists in `BUGS.md`, `SECURITY.md`, and `TESTS.md` pasted in full into
-  sub-agent prompts.
+- **Axes & checklists:** Five axes instead of two — adds Bugs, Security, and
+  Tests, with checklists in `BUGS.md`, `SECURITY.md`, `TESTS.md`, and
+  `STANDARDS.md` pasted in full into sub-agent prompts.
 - **Depth:** Pass untracked files, read all modified/untracked files in full,
   trace cross-file context for Bugs/Security/Tests, omit total word caps, and
   split Bugs/Security findings into Confirmed vs Needs verification.
+- **Tracker-agnostic:** Remove the `/setup-matt-pocock-skills` prompt; fetch
+  referenced issues via the repo's tracker doc or available CLI/MCP tools.
 
 ### `skills/grilling/` (base: `.agents/skills/grilling/`)
 

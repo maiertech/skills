@@ -6,8 +6,8 @@ observable behaviour and keeps passing across harmless internal refactors.
 ## Missing protection
 
 - Changed or added logic branches without a test exercising each outcome.
-- Error paths, fallback paths, and boundary inputs (null, empty, zero,
-  duplicates, failure responses) left untested.
+- Error, fallback, authorization/rejection, and boundary inputs (null, empty,
+  zero, duplicates, failure responses) left untested.
 - Bug fixes without a regression test that would fail before the fix.
 - Contract changes (public signatures, return shapes, events, schemas) without
   tests verifying the new contract at the public interface.
@@ -22,7 +22,9 @@ diff.
   implementation, or the test only asserts what a mock was just configured to
   return.
 - **No-signal**: tests constants, types, or trivial pass-through wrappers with
-  no logic, or only asserts "didn't throw" without verifying observable output.
+  no logic, or uses rubber-stamp assertions (only "didn't throw",
+  `toBeDefined()`, or status-200-only checks) without verifying observable
+  output or state.
 - **Implementation-coupled**: mocks internal collaborators instead of system
   boundaries, tests private internals, asserts call counts/order, or verifies
   internal storage directly instead of through the public interface.
@@ -35,3 +37,5 @@ diff.
 
 - Flaky patterns: real wall-clock timers/sleeps, unseeded randomness, shared
   mutable state across tests, order dependence, or unmocked network calls.
+- Silent false-pass tests: missing `await` on async assertions, or `try/catch`
+  error tests that pass when nothing throws.
