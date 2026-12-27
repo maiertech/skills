@@ -1,11 +1,11 @@
 ---
-name: resolve-review-comments
+name: resolve-pr
 description:
-  Resolve pull request review comments by verifying each against the codebase,
-  walking through verdicts one at a time, and confirming before mutating the
-  remote. Use when the user wants to address PR review feedback, respond to
-  human or AI reviewer comments, or clear open review threads.
+  "Verify, fix, reply to, and resolve PR review comments. Use when addressing PR
+  feedback or clearing open review threads."
 ---
+
+# Resolve PR
 
 Address pull request review comments across any forge (GitHub, Bitbucket, etc.)
 using the environment's PR integration (forge tools, MCP servers, or CLIs).
@@ -103,17 +103,19 @@ verdict back out to every underlying thread/comment. Present:
 
 - **Commit and checks** (if fixes were made): commit SHA, diff summary
   (`<pre-fix-HEAD>..HEAD`), verification results, and post-fix review outcome.
-- **Verbatim drafted replies** (on GitHub and Bitbucket drafted with
-  `leaving-comments`, including its attribution block): **Fix** replies cite the
-  commit SHA and change; **Reject** replies give concise codebase-backed
-  justification; split multi-point top-level comments get one combined reply
-  covering every **Fix** and **Reject** point.
+- **Verbatim drafted replies** (drafted with `leaving-comments`, including its
+  attribution block): **Fix** replies cite the commit SHA and change; **Reject**
+  replies give concise codebase-backed justification; split multi-point
+  top-level comments get one combined reply covering every **Fix** and
+  **Reject** point.
 - **Resolution plan** per underlying thread (user can override any thread):
   - **Fix**: reply + resolve (where the forge supports it).
   - **Reject**: reply + resolve AI/bot threads; leave human threads open.
   - **Skip**: untouched.
 
 Wait for explicit confirmation and apply any edits or overrides. Then push the
-commit (if any), post each reply, resolve approved threads, and report the
-outcome—including any threads that could not be resolved automatically
-(top-level comments or forge/tool limits).
+commit (if any); if push fails, stop before posting **Fix** replies so you never
+cite an unpushed commit SHA. Post each reply, resolve approved threads only
+after their reply posts successfully, and report the outcome—including any
+threads that could not be resolved automatically (top-level comments or
+forge/tool limits).

@@ -39,7 +39,7 @@ preserve when syncing upstream changes:
   comments.
 - **Attribution:** Plain Markdown blockquote instead of GitHub `[!NOTE]`
   callout.
-- **Usage:** Reference skill of `catch-up` and `resolve-review-comments`.
+- **Usage:** Reference skill of `catch-up`, `resolve-pr`, and `review-pr`.
 
 ## Agent skills
 
